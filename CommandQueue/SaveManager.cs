@@ -238,11 +238,23 @@ namespace CommandQueue
         // and stopping at the first bad entry.
         public static LoadResult LoadSave(string id)
         {
-            var result = new LoadResult();
             var save = Find(id);
-            if (save == null)
-                return result;
+            return save == null ? new LoadResult() : Apply(save);
+        }
 
+        // The current queues and repeat settings as an unnamed save, for storing outside the saves file.
+        public static SavedQueue Capture()
+        {
+            return new SavedQueue
+            {
+                entries = CaptureCurrentQueues(out var repeatTiers),
+                repeatTiers = repeatTiers
+            };
+        }
+
+        public static LoadResult Apply(SavedQueue save)
+        {
+            var result = new LoadResult();
             var resolved = new List<(PickupIndex pickup, int count)>();
             foreach (var entry in save.entries)
             {
@@ -276,7 +288,7 @@ namespace CommandQueue
             }
 
             QueueManager.queueRepeat.Clear();
-            foreach (var tierName in save.repeatTiers)
+            foreach (var tierName in save.repeatTiers ?? new List<string>())
             {
                 var tier = ModConfig.ItemTierSet.Deserialize(tierName);
                 foreach (var t in tier)
@@ -284,7 +296,7 @@ namespace CommandQueue
             }
 
             if (result.unknownItems > 0 || result.disabledTierItems > 0)
-                Debug.LogWarning($"[CommandQueue] Loaded save '{save.name}' partially: {result.unknownItems} unknown item(s), {result.disabledTierItems} item(s) in disabled tiers were skipped.");
+                Debug.LogWarning($"[CommandQueue] Loaded save '{save.name ?? "(unnamed)"}' partially: {result.unknownItems} unknown item(s), {result.disabledTierItems} item(s) in disabled tiers were skipped.");
 
             return result;
         }

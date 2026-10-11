@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.0 - ProperSave support
+
+- With ProperSave installed, your queue is saved inside each ProperSave save and restored when you continue the
+  run, along with repeat settings. A chat message says how many items came back.
+- ProperSave saves made with ProperSave_CommandQueueExtended keep their queue too.
+- ProperSave saves on the host, so in multiplayer only the host's queue is stored.
+
 ## 2.1.1 - Fix items not being picked up
 
 - Fixed items sometimes not being picked up at all. If the scoreboard was opened on the Command Queue or Saves

@@ -31,7 +31,8 @@ Future tasks:
 
 namespace CommandQueue
 {
-    [BepInPlugin("com.kuberoot.commandqueue", "CommandQueue", "2.1.1")]
+    [BepInPlugin("com.kuberoot.commandqueue", "CommandQueue", "2.2.0")]
+    [BepInDependency(ProperSaveIntegration.ProperSaveGuid, BepInDependency.DependencyFlags.SoftDependency)]
     public class CommandQueue : BaseUnityPlugin
     {
         public static event Action PluginUnloaded;
@@ -96,6 +97,7 @@ namespace CommandQueue
             On.RoR2.GenericPickupController.PickupMessage.Deserialize += HandlePickupMessage;
             On.RoR2.UI.ScoreboardController.Awake += ScoreboardController_Awake;
             QueueManager.Enable();
+            ProperSaveIntegration.Enable();
             UpdateQueuePreview();
 
             foreach (var scoreboard in FindObjectsOfType<ScoreboardController>(true))
@@ -115,6 +117,7 @@ namespace CommandQueue
             On.RoR2.GenericPickupController.PickupMessage.Deserialize -= HandlePickupMessage;
             On.RoR2.UI.ScoreboardController.Awake -= ScoreboardController_Awake;
             QueueManager.Disable();
+            ProperSaveIntegration.Disable();
             QueuePreviewHud.Disable();
 
             TryDisableROOIntegration();

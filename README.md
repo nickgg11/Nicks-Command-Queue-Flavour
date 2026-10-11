@@ -70,6 +70,8 @@ This mod continues the work of others. Please go give them some love:
 - Saves are stored in `BepInEx/config/CommandQueue.saves.json`, so each mod profile has its own.
 - Repeat mode settings are saved with the queue.
 - Saves keep working when you add or remove item mods: unknown items are skipped and reported.
+- With [ProperSave](https://thunderstore.io/c/riskofrain2/p/KingEnderBrine/ProperSave/) installed, your queue and
+  repeat settings are stored inside each ProperSave save and come back when you continue that run.
 
 ![The Saves page](https://raw.githubusercontent.com/nickgg11/Nicks-Command-Queue-Flavour/main/ReleaseAssets/saves_page.png)
 
@@ -121,6 +123,8 @@ Change settings in the game's options menu with Risk of Options, or edit
 - **Don't install** together with KubeRoot's CommandQueue, Command Queue with Save or CommandQueueExtended.
   They do the same job and will conflict.
 - Works with LookingGlass. LookingGlassCommandFix isn't needed.
+- Works with ProperSave on its own. You don't need ProperSave_CommandQueue or ProperSave_CommandQueueExtended
+  (those pull in the queue mods above). Queues saved by ProperSave_CommandQueueExtended still load.
 - Multiplayer: only the players who want queues need the mod. Pausing only happens in single player.
 
 ## Changelog
