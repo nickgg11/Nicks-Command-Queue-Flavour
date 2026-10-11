@@ -31,7 +31,7 @@ Future tasks:
 
 namespace CommandQueue
 {
-    [BepInPlugin("com.kuberoot.commandqueue", "CommandQueue", "2.1.0")]
+    [BepInPlugin("com.kuberoot.commandqueue", "CommandQueue", "2.1.1")]
     public class CommandQueue : BaseUnityPlugin
     {
         public static event Action PluginUnloaded;

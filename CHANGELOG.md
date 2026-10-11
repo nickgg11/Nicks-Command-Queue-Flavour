@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.1 - Fix items not being picked up
+
+- Fixed items sometimes not being picked up at all. If the scoreboard was opened on the Command Queue or Saves
+  page, the next stage broke every pickup: the item stayed on the ground and the queue never counted it.
+- Fixed an error at the start of each stage when the queue preview is on.
+
 ## 2.1.0 - Queue counts items you pick up
 
 - A queued item now leaves the queue when you pick it up, not when the Command essence is opened. The essence

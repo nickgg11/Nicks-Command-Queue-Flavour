@@ -20,6 +20,7 @@ namespace CommandQueue.UI
 
         //Scoreboard contents, moved into a wrapper so they can be hidden
         private GameObject container;
+        private CanvasGroup containerGroup;
         private GameObject queueContainer;
         private GameObject saveLoadContainer;
         private readonly List<GameObject> topButtons = new List<GameObject>();
@@ -51,7 +52,14 @@ namespace CommandQueue.UI
         {
             if (container && queueContainer && saveLoadContainer)
             {
-                container.SetActive(displayedPage == Page.Scoreboard);
+                // Hidden with a CanvasGroup instead of SetActive: the scoreboard creates its strips inside
+                // this wrapper when it opens, and an ItemInventoryDisplay created inactive never runs Awake,
+                // so it never runs OnDestroy either and stays subscribed to the player's inventory after the
+                // stage ends. That breaks every later pickup (the item stays on the ground).
+                bool showScoreboard = displayedPage == Page.Scoreboard;
+                containerGroup.alpha = showScoreboard ? 1 : 0;
+                containerGroup.interactable = showScoreboard;
+                containerGroup.blocksRaycasts = showScoreboard;
                 queueContainer.SetActive(displayedPage == Page.Queue);
                 saveLoadContainer.SetActive(displayedPage == Page.Saves);
             }
@@ -146,6 +154,7 @@ namespace CommandQueue.UI
             var containerTransform = container.GetComponent<RectTransform>();
             containerTransform.SetParent(origTransform, false);
             UIFactory.SetAnchors(containerTransform, 0, 0, 1, 0.93f);
+            containerGroup = container.AddComponent<CanvasGroup>();
             ReparentChildren(containerTransform, origTransform);
 
             var queueTransform = CreatePageRoot("CommandQueueContainer", origTransform);

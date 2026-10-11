@@ -168,7 +168,8 @@ namespace CommandQueue.Features
                 CreateFloatingPanel();
             }
 
-            if (dirty)
+            // ItemIcon.Awake reads the HUD's local user, which isn't set for the first frames of a stage.
+            if (dirty && hud && hud.localUserViewer != null)
                 Refresh();
 
             if (docked)
