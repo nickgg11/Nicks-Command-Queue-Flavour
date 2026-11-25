@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.1 - RiskUI support
+
+- Fixed the Command Queue and Saves pages (and the scoreboard itself) being squished with RiskUI installed.
+- The Scoreboard / Command Queue / Saves buttons are never shorter than their text needs, so their edges no
+  longer run into the labels on short scoreboards like RiskUI's.
+- MatchItemBarWidth is skipped with RiskUI, since RiskUI places the scoreboard itself and moves the item bar
+  to the bottom of the screen.
+
 ## 2.2.0 - ProperSave support
 
 - With ProperSave installed, your queue is saved inside each ProperSave save and restored when you continue the

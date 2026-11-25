@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using RoR2;
 using RoR2.UI;
+using RoR2.UI.SkinControllers;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace CommandQueue.UI
 {
@@ -36,6 +38,11 @@ namespace CommandQueue.UI
 
         private HUD hud;
         private RectTransform scoreboardTransform;
+        private const float TopBarStart = 0.93f;
+        private float minTopBarHeight;
+        private float topBarExtraHeight;
+
+        private bool scoreboardLaidOutByHudMod;
         private Vector2? originalOffsetMin;
         private Vector2? originalOffsetMax;
         private readonly Vector3[] corners = new Vector3[4];
@@ -135,9 +142,37 @@ namespace CommandQueue.UI
         private RectTransform CreatePageRoot(string name, Transform parent)
         {
             var page = UIFactory.CreateRect(parent, name);
-            UIFactory.SetAnchors(page, 0, 0, 1, 0.93f);
+            UIFactory.SetAnchors(page, 0, 0, 1, TopBarStart);
+            IgnoreScoreboardLayout(page);
             page.gameObject.SetActive(false);
             return page;
+        }
+
+        // HUD mods like RiskUI put a layout group on the scoreboard panel, which would stack our wrapper,
+        // pages and buttons and size them to their preferred height (nothing). Opt out so the anchors apply.
+        private static void IgnoreScoreboardLayout(Component component)
+        {
+            if (!component.TryGetComponent<LayoutElement>(out var element))
+                element = component.gameObject.AddComponent<LayoutElement>();
+            element.ignoreLayout = true;
+        }
+
+        // The scoreboard's own contents rely on that layout group, so the wrapper they move into gets a copy.
+        private static void CopyLayout(HorizontalOrVerticalLayoutGroup source, GameObject target)
+        {
+            HorizontalOrVerticalLayoutGroup copy = source is VerticalLayoutGroup
+                ? target.AddComponent<VerticalLayoutGroup>()
+                : target.AddComponent<HorizontalLayoutGroup>();
+            copy.padding = new RectOffset(source.padding.left, source.padding.right, source.padding.top, source.padding.bottom);
+            copy.spacing = source.spacing;
+            copy.childAlignment = source.childAlignment;
+            copy.childControlWidth = source.childControlWidth;
+            copy.childControlHeight = source.childControlHeight;
+            copy.childForceExpandWidth = source.childForceExpandWidth;
+            copy.childForceExpandHeight = source.childForceExpandHeight;
+            copy.childScaleWidth = source.childScaleWidth;
+            copy.childScaleHeight = source.childScaleHeight;
+            copy.reverseArrangement = source.reverseArrangement;
         }
 
         public void RebuildUI()
@@ -153,7 +188,10 @@ namespace CommandQueue.UI
             container = new GameObject("CommandQueueScoreboardWrapper", typeof(RectTransform));
             var containerTransform = container.GetComponent<RectTransform>();
             containerTransform.SetParent(origTransform, false);
-            UIFactory.SetAnchors(containerTransform, 0, 0, 1, 0.93f);
+            UIFactory.SetAnchors(containerTransform, 0, 0, 1, TopBarStart);
+            IgnoreScoreboardLayout(containerTransform);
+            if (origTransform.TryGetComponent<HorizontalOrVerticalLayoutGroup>(out var scoreboardLayout))
+                CopyLayout(scoreboardLayout, container);
             containerGroup = container.AddComponent<CanvasGroup>();
             ReparentChildren(containerTransform, origTransform);
 
@@ -168,7 +206,8 @@ namespace CommandQueue.UI
             UIFactory.ButtonWrapper CreateTopButton(string text, float xMin, float xMax, Page page)
             {
                 var button = UIFactory.CreateButton(origTransform, text: text, onClick: () => ShowPage(page));
-                UIFactory.SetAnchors(button.rectTransform, xMin, 0.93f, xMax, 1);
+                UIFactory.SetAnchors(button.rectTransform, xMin, TopBarStart, xMax, 1);
+                IgnoreScoreboardLayout(button.rectTransform);
                 topButtons.Add(button.gameObject);
                 return button;
             }
@@ -176,6 +215,11 @@ namespace CommandQueue.UI
             scoreboardButton = CreateTopButton("Scoreboard", 0, 0.333f, Page.Scoreboard);
             queueButton = CreateTopButton("Command Queue", 0.333f, 0.667f, Page.Queue);
             saveLoadButton = CreateTopButton("Saves", 0.667f, 1, Page.Saves);
+
+            var skin = scoreboardButton.gameObject.GetComponent<ButtonSkinController>();
+            minTopBarHeight = skin && skin.skinData ? skin.skinData.buttonStyle.recommendedHeight : 0;
+            topBarExtraHeight = -1;
+            UpdateTopBarHeight();
 
             ApplyDisplayedPage();
             // Button transitions reset colors on the first frame they're shown.
@@ -198,6 +242,7 @@ namespace CommandQueue.UI
 
             scoreboard = GetComponent<ScoreboardController>();
             scoreboardTransform = (RectTransform)scoreboard.transform;
+            scoreboardLaidOutByHudMod = scoreboard.GetComponent<LayoutGroup>();
             hud = GetComponentInParent<HUD>();
             itemInventoryDisplayPrefab = scoreboard.stripPrefab.GetComponent<ScoreboardStrip>().itemInventoryDisplay;
             var hudSimple = LegacyResourcesAPI.Load<GameObject>("Prefabs/HUDSimple").GetComponent<HUD>();
@@ -220,9 +265,13 @@ namespace CommandQueue.UI
         // The vanilla scoreboard is wider than the item bar at the top of the screen and runs into the
         // HUD on both sides. Match the item bar's left and right edges instead. They're measured on
         // screen rather than hard-coded, since the bar depends on the aspect ratio and the HUD scale setting.
+        // Skipped when a HUD mod lays out the scoreboard (RiskUI): it places the scoreboard itself and
+        // moves the item bar elsewhere.
         private void LateUpdate()
         {
-            if (!ModConfig.matchItemBarWidth.Value)
+            UpdateTopBarHeight();
+
+            if (!ModConfig.matchItemBarWidth.Value || scoreboardLaidOutByHudMod)
             {
                 RestoreScoreboardSize();
                 return;
@@ -255,6 +304,32 @@ namespace CommandQueue.UI
             {
                 scoreboardTransform.offsetMin = offsetMin;
                 scoreboardTransform.offsetMax = offsetMax;
+            }
+        }
+
+        // The page buttons take the top 7% of the scoreboard. On shorter scoreboards (RiskUI) that's less
+        // than the button skin's recommended height and the borders run into the text, so the buttons grow
+        // downwards to that height and the pages below shrink by the same amount.
+        private void UpdateTopBarHeight()
+        {
+            if (container == null)
+                return;
+
+            float barHeight = scoreboardTransform.rect.height * (1 - TopBarStart);
+            float extra = Mathf.Max(0, minTopBarHeight - barHeight);
+            if (Mathf.Abs(extra - topBarExtraHeight) < 0.5f)
+                return;
+            topBarExtraHeight = extra;
+
+            foreach (var page in new[] { container, queueContainer, saveLoadContainer })
+            {
+                var rect = (RectTransform)page.transform;
+                rect.offsetMax = new Vector2(rect.offsetMax.x, -extra);
+            }
+            foreach (var button in topButtons)
+            {
+                var rect = (RectTransform)button.transform;
+                rect.offsetMin = new Vector2(rect.offsetMin.x, -extra);
             }
         }
 

@@ -31,7 +31,7 @@ Future tasks:
 
 namespace CommandQueue
 {
-    [BepInPlugin("com.kuberoot.commandqueue", "CommandQueue", "2.2.0")]
+    [BepInPlugin("com.kuberoot.commandqueue", "CommandQueue", "2.2.1")]
     [BepInDependency(ProperSaveIntegration.ProperSaveGuid, BepInDependency.DependencyFlags.SoftDependency)]
     public class CommandQueue : BaseUnityPlugin
     {
