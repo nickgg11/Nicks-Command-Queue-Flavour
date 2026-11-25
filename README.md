@@ -27,8 +27,16 @@ This mod continues the work of others. Please go give them some love:
 ## Why this one?
 
 - **Works on 1.5.** Item icons show up (no white boxes), with tooltips, and Hallowed and Hex items can be queued.
-- **LookingGlass compatible out of the box.** No more Command essences giving the wrong item or nothing at all.
-  You don't need LookingGlassCommandFix with this mod.
+- **Works with your other mods out of the box.** No addons or fix mods needed:
+  - **[LookingGlass](https://thunderstore.io/c/riskofrain2/p/DropPod/LookingGlass/):** no more Command essences
+    giving the wrong item or nothing at all. You don't need LookingGlassCommandFix.
+  - **[ProperSave](https://thunderstore.io/c/riskofrain2/p/KingEnderBrine/ProperSave/):** your queue is saved with
+    the run and comes back when you continue it, in multiplayer too. You don't need ProperSave_CommandQueue or
+    ProperSave_CommandQueueExtended, and saves made with the latter keep their queue.
+  - **[RiskUI](https://thunderstore.io/c/riskofrain2/p/Bubbet/RiskUI/):** the scoreboard and the Command Queue and
+    Saves pages fit RiskUI's layout instead of getting squished.
+  - **[Risk of Options](https://thunderstore.io/c/riskofrain2/p/Rune580/Risk_Of_Options/):** every setting can be
+    changed from the in-game options menu.
 - **Built for 10+ item tiers.** A tier sidebar instead of a row of tiny tabs, and a queue that wraps onto more
   rows instead of running off the edge.
 - **Saves you can trust.** Unlimited named saves, stored per mod profile. Broken or outdated saves load what
@@ -71,7 +79,11 @@ This mod continues the work of others. Please go give them some love:
 - Repeat mode settings are saved with the queue.
 - Saves keep working when you add or remove item mods: unknown items are skipped and reported.
 - With [ProperSave](https://thunderstore.io/c/riskofrain2/p/KingEnderBrine/ProperSave/) installed, your queue and
-  repeat settings are stored inside each ProperSave save and come back when you continue that run.
+  repeat settings are stored inside each ProperSave save and come back when you continue that run. The queue is
+  restored as it was at the start of the saved stage, matching the inventory ProperSave gives back.
+- In multiplayer, ProperSave only saves on the host. Other players' queues are backed up on their own PC
+  (`BepInEx/config/CommandQueue.clientruns.json`) at the start of each stage, and come back when the host continues
+  the run with the same players. This also brings your queue back if you drop out and rejoin a run.
 
 ![The Saves page](https://raw.githubusercontent.com/nickgg11/Nicks-Command-Queue-Flavour/main/ReleaseAssets/saves_page.png)
 
@@ -123,6 +135,7 @@ Change settings in the game's options menu with Risk of Options, or edit
 - **Don't install** together with KubeRoot's CommandQueue, Command Queue with Save or CommandQueueExtended.
   They do the same job and will conflict.
 - Works with LookingGlass. LookingGlassCommandFix isn't needed.
+- Works with RiskUI.
 - Works with ProperSave on its own. You don't need ProperSave_CommandQueue or ProperSave_CommandQueueExtended
   (those pull in the queue mods above). Queues saved by ProperSave_CommandQueueExtended still load.
 - Multiplayer: only the players who want queues need the mod. Pausing only happens in single player.

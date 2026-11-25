@@ -31,7 +31,7 @@ Future tasks:
 
 namespace CommandQueue
 {
-    [BepInPlugin("com.kuberoot.commandqueue", "CommandQueue", "2.2.1")]
+    [BepInPlugin("com.kuberoot.commandqueue", "CommandQueue", "2.3.0")]
     [BepInDependency(ProperSaveIntegration.ProperSaveGuid, BepInDependency.DependencyFlags.SoftDependency)]
     public class CommandQueue : BaseUnityPlugin
     {
@@ -98,6 +98,7 @@ namespace CommandQueue
             On.RoR2.UI.ScoreboardController.Awake += ScoreboardController_Awake;
             QueueManager.Enable();
             ProperSaveIntegration.Enable();
+            ClientQueueBackup.Enable();
             UpdateQueuePreview();
 
             foreach (var scoreboard in FindObjectsOfType<ScoreboardController>(true))
@@ -118,6 +119,7 @@ namespace CommandQueue
             On.RoR2.UI.ScoreboardController.Awake -= ScoreboardController_Awake;
             QueueManager.Disable();
             ProperSaveIntegration.Disable();
+            ClientQueueBackup.Disable();
             QueuePreviewHud.Disable();
 
             TryDisableROOIntegration();

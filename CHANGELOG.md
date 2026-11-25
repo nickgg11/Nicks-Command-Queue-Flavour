@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0 - ProperSave in multiplayer
+
+- ProperSave only saves on the host, so other players lost their queue when a saved run was continued. Their
+  queue is now backed up on their own PC at the start of each stage, and restored when the host continues the run
+  with the same players. A chat message says how many items came back.
+- The same backup brings your queue back if you drop out of a multiplayer run and rejoin it after the first stage.
+
 ## 2.2.1 - RiskUI support
 
 - Fixed the Command Queue and Saves pages (and the scoreboard itself) being squished with RiskUI installed.
